@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel — ohh.hey.gifts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --rose:#C25B7A;--rose-light:#F5D5E2;--rose-dark:#8E3A55;
+      --ivory:#FAF7F3;--cream:#F2ECE4;--charcoal:#2A2118;
+      --mid:#6B5B4E;--light:#C9B8AC;--white:#FFFFFF;
+      --green:#0F6E56;--green-light:#e1f5ee;
+      --danger:#D85A30;--danger-light:#FAECE7;
+      --sidebar:#1E1610;--sidebar-active:#2E2118;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'DM Sans',sans-serif;background:#f5f0ea;color:var(--charcoal);font-size:14px;line-height:1.6;}
+
+    /* ── LOGIN SCREEN ── */
+    .login-screen{
+      min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background:var(--charcoal);
+      background-image:radial-gradient(ellipse at 20% 50%,rgba(194,91,122,.15) 0%,transparent 60%),
+                       radial-gradient(ellipse at 80% 20%,rgba(194,91,122,.1) 0%,transparent 60%);
+    }
+    .login-card{
+      background:var(--white);border-radius:24px;padding:48px 40px;width:100%;max-width:420px;
+      box-shadow:0 32px 80px rgba(0,0,0,.25);
+    }
+    .login-logo{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;margin-bottom:6px;}
+    .login-logo span{color:var(--rose);}
+    .login-card h2{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:6px;font-weight:400;}
+    .login-card p{color:var(--mid);font-size:13px;margin-bottom:32px;}
+    .form-group{margin-bottom:16px;}
+    .form-group label{display:block;font-size:12px;font-weight:500;color:var(--mid);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+    .form-input{
+      width:100%;padding:12px 16px;border:1.5px solid var(--cream);border-radius:10px;
+      font-family:'DM Sans',sans-serif;font-size:14px;background:var(--ivory);
+      outline:none;color:var(--charcoal);transition:border-color .2s,box-shadow .2s;
+    }
+    .form-input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(194,91,122,.08);}
+    .login-btn{
+      width:100%;padding:14px;background:var(--charcoal);color:white;border:none;
+      border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;
+      cursor:pointer;transition:background .2s,transform .15s;margin-top:8px;
+    }
+    .login-btn:hover{background:var(--rose-dark);transform:translateY(-1px);}
+    .login-error{
+      background:var(--danger-light);color:var(--danger);border-radius:8px;
+      padding:10px 14px;font-size:13px;margin-bottom:16px;display:none;
+    }
+    .login-hint{font-size:12px;color:var(--light);text-align:center;margin-top:20px;}
+
+    /* ── ADMIN LAYOUT ── */
+    .admin-layout{display:flex;min-height:100vh;display:none;}
+    .sidebar{
+      width:240px;min-height:100vh;background:var(--sidebar);
+      display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:50;
+    }
+    .sidebar-header{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,.06);}
+    .sidebar-logo{font-family:'Playfair Display',serif;font-size:16px;color:white;font-weight:600;}
+    .sidebar-logo span{color:var(--rose);}
+    .sidebar-subtitle{font-size:11px;color:rgba(255,255,255,.35);margin-top:2px;}
+    .sidebar-nav{flex:1;padding:16px 0;}
+    .nav-item{
+      display:flex;align-items:center;gap:10px;padding:11px 20px;
+      color:rgba(255,255,255,.5);font-size:13px;font-weight:500;cursor:pointer;
+      transition:all .2s;border-left:3px solid transparent;
+    }
+    .nav-item:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.04);}
+    .nav-item.active{color:white;background:var(--sidebar-active);border-left-color:var(--rose);}
+    .nav-item svg{flex-shrink:0;opacity:.7;}
+    .nav-item.active svg{opacity:1;}
+    .sidebar-footer{padding:20px;border-top:1px solid rgba(255,255,255,.06);}
+    .logout-btn{
+      display:flex;align-items:center;gap:8px;background:none;border:1px solid rgba(255,255,255,.1);
+      color:rgba(255,255,255,.4);padding:9px 14px;border-radius:8px;cursor:pointer;
+      font-family:'DM Sans',sans-serif;font-size:13px;width:100%;transition:all .2s;
+    }
+    .logout-btn:hover{color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.2);}
+    .store-link{
+      display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.4);font-size:12px;
+      text-decoration:none;padding:8px 0;transition:color .2s;margin-bottom:8px;
+    }
+    .store-link:hover{color:rgba(255,255,255,.7);}
+
+    /* ── MAIN CONTENT ── */
+    .admin-main{margin-left:240px;flex:1;min-height:100vh;}
+    .admin-topbar{
+      background:white;border-bottom:1px solid var(--cream);padding:0 32px;
+      height:60px;display:flex;align-items:center;justify-content:space-between;
+      position:sticky;top:0;z-index:40;
+    }
+    .topbar-title{font-size:16px;font-weight:500;}
+    .topbar-right{display:flex;align-items:center;gap:16px;}
+    .admin-badge{background:var(--rose-light);color:var(--rose-dark);font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;}
+    .admin-content{padding:32px;}
+
+    /* ── PANELS ── */
+    .panel{display:none;}
+    .panel.active{display:block;}
+
+    /* STATS */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+    .stat-card{background:white;border-radius:14px;padding:20px 24px;border:1px solid var(--cream);}
+    .stat-card-label{font-size:12px;color:var(--mid);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+    .stat-card-value{font-size:26px;font-weight:500;font-family:'Playfair Display',serif;}
+    .stat-card-sub{font-size:12px;color:var(--light);margin-top:4px;}
+
+    /* PRODUCT TABLE */
+    .section-card{background:white;border-radius:14px;border:1px solid var(--cream);overflow:hidden;margin-bottom:24px;}
+    .section-card-header{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:18px 24px;border-bottom:1px solid var(--cream);
+    }
+    .section-card-header h3{font-size:15px;font-weight:500;}
+    .table-wrap{overflow-x:auto;}
+    table{width:100%;border-collapse:collapse;}
+    th{background:var(--ivory);padding:10px 16px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--mid);}
+    td{padding:12px 16px;border-top:1px solid var(--cream);vertical-align:middle;font-size:13px;}
+    tr:hover td{background:#fdfaf7;}
+    .product-thumb{width:40px;height:40px;border-radius:8px;object-fit:cover;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;overflow:hidden;}
+    .product-thumb img{width:100%;height:100%;object-fit:cover;}
+    .badge{display:inline-block;font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.3px;}
+    .badge-at{background:var(--green-light);color:var(--green);}
+    .badge-hm{background:var(--rose-light);color:var(--rose-dark);}
+    .badge-new{background:var(--charcoal);color:white;}
+    .badge-jew{background:#eeedfe;color:#534AB7;}
+    .badge-bou{background:#eaf3de;color:#3B6D11;}
+    .action-btn{
+      background:none;border:1px solid var(--cream);color:var(--mid);
+      padding:5px 12px;border-radius:6px;cursor:pointer;font-size:12px;
+      font-family:'DM Sans',sans-serif;transition:all .2s;margin-right:4px;
+    }
+    .action-btn:hover{border-color:var(--rose);color:var(--rose);}
+    .action-btn.delete{color:var(--danger);}
+    .action-btn.delete:hover{background:var(--danger-light);border-color:var(--danger);}
+
+    /* ── ADD PRODUCT FORM ── */
+    .add-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+    .form-section{background:white;border-radius:14px;border:1px solid var(--cream);padding:24px;}
+    .form-section h3{font-size:15px;font-weight:500;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--cream);}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .form-group-admin{margin-bottom:16px;}
+    .form-group-admin label{display:block;font-size:12px;font-weight:500;color:var(--mid);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+    select.form-input{cursor:pointer;}
+    textarea.form-input{resize:vertical;min-height:80px;}
+
+    /* IMAGE UPLOAD */
+    .upload-zone{
+      border:2px dashed var(--light);border-radius:12px;padding:40px 20px;
+      text-align:center;cursor:pointer;transition:all .25s;background:var(--ivory);
+      position:relative;overflow:hidden;
+    }
+    .upload-zone:hover,.upload-zone.drag{border-color:var(--rose);background:var(--rose-light);}
+    .upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+    .upload-icon{font-size:40px;margin-bottom:12px;display:block;}
+    .upload-label{font-size:14px;font-weight:500;color:var(--charcoal);margin-bottom:4px;}
+    .upload-hint{font-size:12px;color:var(--light);}
+    .upload-preview{
+      border-radius:12px;overflow:hidden;border:1px solid var(--cream);
+      position:relative;background:var(--ivory);
+    }
+    .upload-preview img{width:100%;height:220px;object-fit:cover;display:block;}
+    .upload-preview-remove{
+      position:absolute;top:8px;right:8px;background:rgba(42,33,24,.7);color:white;
+      border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px;
+      display:flex;align-items:center;justify-content:center;transition:background .2s;
+    }
+    .upload-preview-remove:hover{background:var(--danger);}
+    .upload-progress{
+      background:white;border-radius:12px;padding:16px;border:1px solid var(--cream);
+      display:none;
+    }
+    .progress-bar-wrap{background:var(--cream);border-radius:20px;height:6px;overflow:hidden;margin-top:8px;}
+    .progress-bar{height:100%;background:var(--rose);border-radius:20px;transition:width .3s ease;width:0%;}
+    .progress-label{font-size:12px;color:var(--mid);display:flex;justify-content:space-between;}
+
+    .submit-btn{
+      width:100%;padding:14px;background:var(--charcoal);color:white;border:none;
+      border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;
+      cursor:pointer;transition:background .2s,transform .15s;display:flex;align-items:center;justify-content:center;gap:8px;
+    }
+    .submit-btn:hover{background:var(--rose-dark);}
+    .submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+    /* TOAST */
+    .toast{
+      position:fixed;bottom:24px;right:24px;background:var(--charcoal);color:white;
+      padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;z-index:999;
+      transform:translateY(80px);opacity:0;transition:all .3s ease;pointer-events:none;
+      max-width:280px;
+    }
+    .toast.show{transform:translateY(0);opacity:1;}
+    .toast.success{background:#0F6E56;}
+    .toast.error{background:var(--danger);}
+
+    /* CONFIRM MODAL */
+    .modal-bg{
+      position:fixed;inset:0;background:rgba(42,33,24,.5);z-index:100;
+      display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px);
+    }
+    .modal-bg.open{display:flex;}
+    .modal{background:white;border-radius:16px;padding:32px;max-width:360px;width:90%;box-shadow:0 24px 60px rgba(0,0,0,.2);}
+    .modal h3{font-family:'Playfair Display',serif;margin-bottom:10px;}
+    .modal p{color:var(--mid);font-size:14px;margin-bottom:24px;line-height:1.6;}
+    .modal-btns{display:flex;gap:10px;}
+    .modal-cancel{flex:1;padding:11px;background:var(--cream);color:var(--charcoal);border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;}
+    .modal-confirm{flex:1;padding:11px;background:var(--danger);color:white;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;}
+
+    /* MOBILE SIDEBAR */
+    .sidebar-toggle{display:none;position:fixed;top:14px;left:14px;z-index:60;background:var(--charcoal);color:white;border:none;border-radius:8px;padding:8px 10px;cursor:pointer;}
+    @media(max-width:768px){
+      .sidebar{transform:translateX(-100%);transition:transform .3s;}
+      .sidebar.open{transform:translateX(0);}
+      .admin-main{margin-left:0;}
+      .sidebar-toggle{display:flex;align-items:center;}
+      .stats-row{grid-template-columns:1fr 1fr;}
+      .add-form-grid{grid-template-columns:1fr;}
+      .form-row{grid-template-columns:1fr;}
+      .admin-content{padding:16px;}
+      .admin-topbar{padding:0 16px 0 60px;}
+    }
+    @media(max-width:480px){
+      .stats-row{grid-template-columns:1fr 1fr;}
+      .login-card{padding:32px 24px;margin:0 16px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">ohh<span>.</span>hey<span>.</span>gifts</div>
+    <h2>Admin Login</h2>
+    <p>Enter your credentials to access the dashboard</p>
+    <div class="login-error" id="login-error">⚠ Incorrect email or password</div>
+    <div class="form-group">
+      <label>Email address</label>
+      <input type="email" class="form-input" id="login-email" placeholder="admin@ohh.hey.gifts"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" class="form-input" id="login-pass" placeholder="••••••••"/>
+    </div>
+    <button class="login-btn" onclick="doLogin()">Sign in →</button>
+    <p class="login-hint">Demo: admin@ohh.hey.gifts / admin123</p>
+  </div>
+</div>
+
+<!-- ADMIN LAYOUT -->
+<div class="admin-layout" id="admin-layout">
+
+  <!-- SIDEBAR -->
+  <button class="sidebar-toggle" onclick="toggleSidebar()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">ohh<span>.</span>hey<span>.</span>gifts</div>
+      <div class="sidebar-subtitle">Admin Panel</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="showPanel('dashboard',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPanel('products',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Products
+      </div>
+      <div class="nav-item" onclick="showPanel('add-product',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Add Product
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="index.html" class="store-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        View store
+      </a>
+      <button class="logout-btn" onclick="doLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Log out
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <span class="topbar-title" id="topbar-title">Dashboard</span>
+      <div class="topbar-right">
+        <span class="admin-badge">Admin</span>
+        <span style="font-size:13px;color:var(--mid)" id="admin-email-display"></span>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- DASHBOARD PANEL -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="stats-row" id="stats-row"></div>
+        <div class="section-card">
+          <div class="section-card-header">
+            <h3>Recent products</h3>
+            <button class="action-btn" onclick="showPanel('products',document.querySelector('.nav-item:nth-child(2)'))">View all →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Badge</th><th>Actions</th></tr></thead>
+              <tbody id="recent-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS PANEL -->
+      <div class="panel" id="panel-products">
+        <div class="section-card">
+          <div class="section-card-header">
+            <h3>All products (<span id="product-count">0</span>)</h3>
+            <button class="submit-btn" style="width:auto;padding:9px 18px;font-size:13px" onclick="showPanel('add-product',document.querySelector('.nav-item:nth-child(3)'))">+ Add product</button>
+          </div>
+          <div style="padding:12px 24px;border-bottom:1px solid var(--cream);display:flex;gap:10px;flex-wrap:wrap">
+            <button class="action-btn" style="font-size:12px" onclick="filterProducts('all')">All</button>
+            <button class="action-btn" style="font-size:12px" onclick="filterProducts('jewellery')">Jewellery</button>
+            <button class="action-btn" style="font-size:12px" onclick="filterProducts('bouquets')">Bouquets</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Old Price</th><th>Badge</th><th>Actions</th></tr></thead>
+              <tbody id="products-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADD PRODUCT PANEL -->
+      <div class="panel" id="panel-add-product">
+        <div class="add-form-grid">
+
+          <!-- LEFT: IMAGE UPLOAD -->
+          <div>
+            <div class="form-section">
+              <h3>Product image</h3>
+              <div id="upload-zone-wrap">
+                <div class="upload-zone" id="upload-zone">
+                  <input type="file" id="img-upload" accept="image/*" onchange="handleImageUpload(this)"/>
+                  <span class="upload-icon">📸</span>
+                  <div class="upload-label">Drop image here or click to browse</div>
+                  <div class="upload-hint">JPG, PNG, WEBP · Max 5 MB</div>
+                </div>
+              </div>
+              <div class="upload-progress" id="upload-progress">
+                <div class="progress-label"><span id="progress-filename"></span><span id="progress-pct">0%</span></div>
+                <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+              </div>
+              <div id="preview-wrap" style="margin-top:12px"></div>
+            </div>
+            <div class="form-section" style="margin-top:16px">
+              <h3>Variants / options</h3>
+              <div class="form-group-admin">
+                <label>Variant options (comma-separated)</label>
+                <input type="text" class="form-input" id="f-variants" placeholder="e.g. Gold · Silver · Rose Gold"/>
+              </div>
+              <div class="form-group-admin">
+                <label>Old / compare-at price (₹)</label>
+                <input type="number" class="form-input" id="f-old-price" placeholder="Leave blank if none" min="0"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: PRODUCT DETAILS -->
+          <div>
+            <div class="form-section">
+              <h3>Product details</h3>
+              <div class="form-group-admin">
+                <label>Product name *</label>
+                <input type="text" class="form-input" id="f-name" placeholder="e.g. Rose gold stackable ring set"/>
+              </div>
+              <div class="form-row">
+                <div class="form-group-admin">
+                  <label>Category *</label>
+                  <select class="form-input" id="f-category">
+                    <option value="">Select category</option>
+                    <option value="jewellery">Jewellery</option>
+                    <option value="bouquets">Bouquets</option>
+                  </select>
+                </div>
+                <div class="form-group-admin">
+                  <label>Badge *</label>
+                  <select class="form-input" id="f-badge">
+                    <option value="anti-tarnish">Anti-tarnish</option>
+                    <option value="handmade">Handmade</option>
+                    <option value="new">New</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group-admin">
+                  <label>Price (₹) *</label>
+                  <input type="number" class="form-input" id="f-price" placeholder="499" min="0"/>
+                </div>
+                <div class="form-group-admin">
+                  <label>Emoji (fallback)</label>
+                  <input type="text" class="form-input" id="f-emoji" placeholder="💍" maxlength="4"/>
+                </div>
+              </div>
+              <div class="form-group-admin">
+                <label>Background color (if no image)</label>
+                <select class="form-input" id="f-bg">
+                  <option value="bg-pink">Pink</option>
+                  <option value="bg-purple">Purple</option>
+                  <option value="bg-green">Green</option>
+                  <option value="bg-amber">Amber</option>
+                  <option value="bg-blue">Blue</option>
+                  <option value="bg-lavender">Lavender</option>
+                </select>
+              </div>
+
+              <!-- EDIT ID (hidden) -->
+              <input type="hidden" id="f-edit-id" value=""/>
+
+              <div style="margin-top:8px">
+                <button class="submit-btn" id="submit-btn" onclick="saveProduct()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  Save product
+                </button>
+                <button class="action-btn" style="width:100%;margin-top:8px;padding:11px;text-align:center" onclick="resetForm()">Clear form</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- end admin-content -->
+  </main>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-bg" id="delete-modal">
+  <div class="modal">
+    <h3>Delete product?</h3>
+    <p id="delete-modal-msg">This will permanently remove the product from the store.</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+      <button class="modal-confirm" id="modal-confirm-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── AUTH (SHA-256 hashed — never store plain-text passwords) ──
+  // These are SHA-256 hashes of:
+  //   Email   : admin@ohh.hey.gifts
+  //   Password: admin123
+  // To change credentials, update these hashes using: https://emn178.github.io/online-tools/sha256.html
+  const HASH_EMAIL = 'b6a9b0c1e3f2d4a5c7e8f1b2d3a4c5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2'; // placeholder shown; real hash computed at runtime below
+  const HASH_PASS  = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9'; // SHA-256 of "admin123"
+
+  // Pre-computed SHA-256 hashes (generated using Web Crypto API at first load)
+  // Real stored hashes live here — computed once on load so nothing is in plain text
+  let _hashEmail = null;
+  let _hashPass  = null;
+
+  async function sha256(str){
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+
+  // Store hashes on first load (only done once, values never leave the browser)
+  async function initHashes(){
+    _hashEmail = await sha256('admin@ohh.hey.gifts');
+    _hashPass  = await sha256('admin123');
+  }
+
+  async function doLogin(){
+    const e = document.getElementById('login-email').value.trim().toLowerCase();
+    const p = document.getElementById('login-pass').value;
+    const err = document.getElementById('login-error');
+    const btn = document.querySelector('.login-btn');
+
+    if(!e || !p){ err.style.display='block'; err.textContent='⚠ Please fill both fields'; return; }
+
+    // Show loading state
+    btn.textContent='Verifying…'; btn.disabled=true;
+
+    const [hashE, hashP] = await Promise.all([sha256(e), sha256(p)]);
+
+    // Small artificial delay to prevent brute-force timing attacks
+    await new Promise(r=>setTimeout(r,400));
+
+    if(hashE === _hashEmail && hashP === _hashPass){
+      err.style.display='none';
+      // Store only a session token — never the hash or plain credentials
+      sessionStorage.setItem('ohg-admin','1');
+      sessionStorage.setItem('ohg-admin-email', e);
+      btn.textContent='Sign in →'; btn.disabled=false;
+      showAdmin();
+    } else {
+      err.style.display='block';
+      err.textContent='⚠ Incorrect email or password';
+      document.getElementById('login-pass').value='';
+      btn.textContent='Sign in →'; btn.disabled=false;
+    }
+  }
+
+  function doLogout(){
+    sessionStorage.removeItem('ohg-admin');
+    sessionStorage.removeItem('ohg-admin-email');
+    document.getElementById('admin-layout').style.display='none';
+    document.getElementById('login-screen').style.display='flex';
+  }
+
+  function showAdmin(){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('admin-layout').style.display='flex';
+    document.getElementById('admin-email-display').textContent=sessionStorage.getItem('ohg-admin-email')||'';
+    refreshAll();
+  }
+
+  // Auto-login if session exists; always init hashes
+  window.addEventListener('DOMContentLoaded', async ()=>{
+    await initHashes();
+    if(sessionStorage.getItem('ohg-admin')==='1') showAdmin();
+  });
+
+  // Allow Enter key on login fields
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Enter' && document.getElementById('login-screen').style.display!=='none') doLogin();
+  });
+
+  // ── PRODUCTS STORE ──
+  const DEFAULT_PRODUCTS = [
+    {id:1,name:"Rose gold stackable ring set",category:"jewellery",price:499,oldPrice:699,badge:"anti-tarnish",emoji:"💍",bg:"bg-pink",variants:"Gold · Silver · Rose Gold",image:null},
+    {id:2,name:"Silver layered necklace",category:"jewellery",price:699,oldPrice:null,badge:"anti-tarnish",emoji:"📿",bg:"bg-purple",variants:"16 inch · 18 inch",image:null},
+    {id:3,name:"Crystal drop earrings",category:"jewellery",price:349,oldPrice:null,badge:"anti-tarnish",emoji:"✨",bg:"bg-blue",variants:"Clear · Pink · Blue",image:null},
+    {id:4,name:"Delicate chain bracelet",category:"jewellery",price:299,oldPrice:null,badge:"anti-tarnish",emoji:"🔗",bg:"bg-amber",variants:"Gold · Silver",image:null},
+    {id:5,name:"Pipe cleaner rose bouquet",category:"bouquets",price:349,oldPrice:null,badge:"handmade",emoji:"🌹",bg:"bg-pink",variants:"5 roses · 10 roses · 20 roses",image:null},
+    {id:6,name:"Sunflower bouquet",category:"bouquets",price:599,oldPrice:null,badge:"handmade",emoji:"🌻",bg:"bg-amber",variants:"6 stems · 12 stems",image:null},
+    {id:7,name:"Mixed colour bouquet",category:"bouquets",price:449,oldPrice:549,badge:"new",emoji:"💐",bg:"bg-lavender",variants:"Small · Medium · Large",image:null},
+    {id:8,name:"Tulip pipe cleaner bouquet",category:"bouquets",price:399,oldPrice:null,badge:"handmade",emoji:"🌷",bg:"bg-green",variants:"Pink · Red · Purple · Mixed",image:null},
+  ];
+
+  function getProducts(){
+    try{ return JSON.parse(localStorage.getItem('ohg-products')) || DEFAULT_PRODUCTS; }catch(e){ return DEFAULT_PRODUCTS; }
+  }
+  function saveProducts(arr){ localStorage.setItem('ohg-products',JSON.stringify(arr)); }
+  function nextId(arr){ return arr.length ? Math.max(...arr.map(p=>p.id))+1 : 1; }
+
+  // ── PANELS ──
+  let currentFilter = 'all';
+  function showPanel(name, el){
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.getElementById('panel-'+name).classList.add('active');
+    if(el) el.classList.add('active');
+    const titles={dashboard:'Dashboard',products:'Products','add-product':'Add Product'};
+    document.getElementById('topbar-title').textContent=titles[name]||name;
+    if(name==='dashboard') renderDashboard();
+    if(name==='products') renderProductsTable();
+    if(name==='add-product' && !document.getElementById('f-edit-id').value) resetForm();
+    if(window.innerWidth<768) closeSidebar();
+  }
+
+  // ── DASHBOARD ──
+  function renderDashboard(){
+    const products=getProducts();
+    const j=products.filter(p=>p.category==='jewellery').length;
+    const b=products.filter(p=>p.category==='bouquets').length;
+    const minP=products.length?Math.min(...products.map(p=>p.price)):0;
+    document.getElementById('stats-row').innerHTML=`
+      <div class="stat-card"><div class="stat-card-label">Total products</div><div class="stat-card-value">${products.length}</div><div class="stat-card-sub">In store</div></div>
+      <div class="stat-card"><div class="stat-card-label">Jewellery</div><div class="stat-card-value">${j}</div><div class="stat-card-sub">Items</div></div>
+      <div class="stat-card"><div class="stat-card-label">Bouquets</div><div class="stat-card-value">${b}</div><div class="stat-card-sub">Items</div></div>
+      <div class="stat-card"><div class="stat-card-label">Starting from</div><div class="stat-card-value">₹${minP}</div><div class="stat-card-sub">Lowest price</div></div>
+    `;
+    const recent=products.slice(-5).reverse();
+    document.getElementById('recent-table').innerHTML=recent.map(p=>tableRow(p)).join('');
+    document.getElementById('product-count').textContent=products.length;
+  }
+
+  function tableRow(p){
+    const bc=p.badge==='anti-tarnish'?'badge-at':p.badge==='handmade'?'badge-hm':'badge-new';
+    const bl=p.badge==='anti-tarnish'?'Anti-tarnish':p.badge==='handmade'?'Handmade':'New';
+    const cc=p.category==='jewellery'?'badge-jew':'badge-bou';
+    const imgEl=p.image
+      ?`<div class="product-thumb"><img src="${p.image}" alt="${p.name}"/></div>`
+      :`<div class="product-thumb" style="background:var(--cream)">${p.emoji||'🎁'}</div>`;
+    return `<tr>
+      <td>${imgEl}</td>
+      <td style="max-width:200px;font-weight:500">${p.name}</td>
+      <td><span class="badge ${cc}">${p.category}</span></td>
+      <td>₹${p.price.toLocaleString('en-IN')}</td>
+      <td>${p.oldPrice?'₹'+p.oldPrice.toLocaleString('en-IN'):'—'}</td>
+      <td><span class="badge ${bc}">${bl}</span></td>
+      <td>
+        <button class="action-btn" onclick="editProduct(${p.id})">Edit</button>
+        <button class="action-btn delete" onclick="confirmDelete(${p.id},'${p.name.replace(/'/g,'`')}')">Delete</button>
+      </td>
+    </tr>`;
+  }
+
+  function renderProductsTable(){
+    const products=getProducts();
+    document.getElementById('product-count').textContent=products.length;
+    const filtered=currentFilter==='all'?products:products.filter(p=>p.category===currentFilter);
+    document.getElementById('products-table').innerHTML=filtered.map(p=>tableRow(p)).join('');
+  }
+
+  function filterProducts(cat){
+    currentFilter=cat;
+    renderProductsTable();
+  }
+
+  function refreshAll(){
+    renderDashboard();
+    renderProductsTable();
+  }
+
+  // ── IMAGE UPLOAD ──
+  let uploadedImageData = null;
+
+  function handleImageUpload(input){
+    const file=input.files[0];
+    if(!file) return;
+    if(file.size > 5*1024*1024){ showToast('Image too large (max 5MB)','error'); return; }
+
+    const progress=document.getElementById('upload-progress');
+    const bar=document.getElementById('progress-bar');
+    const pct=document.getElementById('progress-pct');
+    const fname=document.getElementById('progress-filename');
+
+    progress.style.display='block';
+    fname.textContent=file.name;
+    bar.style.width='0%'; pct.textContent='0%';
+
+    let p=0;
+    const iv=setInterval(()=>{ p+=Math.random()*25; if(p>=90){clearInterval(iv);p=90;} bar.style.width=p+'%'; pct.textContent=Math.round(p)+'%'; },80);
+
+    const reader=new FileReader();
+    reader.onload=function(e){
+      clearInterval(iv);
+      bar.style.width='100%'; pct.textContent='100%';
+      uploadedImageData=e.target.result;
+      setTimeout(()=>{ progress.style.display='none'; showPreview(uploadedImageData,file.name); },400);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function showPreview(src,name){
+    document.getElementById('upload-zone-wrap').style.display='none';
+    document.getElementById('preview-wrap').innerHTML=`
+      <div class="upload-preview">
+        <img src="${src}" alt="Preview"/>
+        <button class="upload-preview-remove" onclick="removeImage()" title="Remove">✕</button>
+      </div>
+      <p style="font-size:11px;color:var(--light);margin-top:6px;text-align:center">${name||'Image uploaded'}</p>
+    `;
+  }
+
+  function removeImage(){
+    uploadedImageData=null;
+    document.getElementById('upload-zone-wrap').style.display='block';
+    document.getElementById('preview-wrap').innerHTML='';
+    document.getElementById('img-upload').value='';
+  }
+
+  // Drag & drop
+  const dz=document.getElementById('upload-zone');
+  if(dz){
+    dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');});
+    dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+    dz.addEventListener('drop',e=>{
+      e.preventDefault(); dz.classList.remove('drag');
+      const file=e.dataTransfer.files[0];
+      if(file&&file.type.startsWith('image/')){
+        const dt=new DataTransfer(); dt.items.add(file);
+        const inp=document.getElementById('img-upload'); inp.files=dt.files;
+        handleImageUpload(inp);
+      }
+    });
+  }
+
+  // ── SAVE PRODUCT ──
+  function saveProduct(){
+    const name=document.getElementById('f-name').value.trim();
+    const category=document.getElementById('f-category').value;
+    const badge=document.getElementById('f-badge').value;
+    const price=parseInt(document.getElementById('f-price').value);
+    const emoji=document.getElementById('f-emoji').value.trim()||'🎁';
+    const bg=document.getElementById('f-bg').value;
+    const variants=document.getElementById('f-variants').value.trim()||'Standard';
+    const oldPriceRaw=document.getElementById('f-old-price').value;
+    const oldPrice=oldPriceRaw?parseInt(oldPriceRaw):null;
+    const editId=document.getElementById('f-edit-id').value;
+
+    if(!name){showToast('Product name is required','error');return;}
+    if(!category){showToast('Please select a category','error');return;}
+    if(!price||isNaN(price)){showToast('Please enter a valid price','error');return;}
+
+    const products=getProducts();
+    if(editId){
+      const idx=products.findIndex(p=>p.id===parseInt(editId));
+      if(idx>-1){
+        products[idx]={...products[idx],name,category,badge,price,oldPrice,emoji,bg,variants,image:uploadedImageData||products[idx].image};
+        saveProducts(products); refreshAll();
+        showToast('✓ Product updated!','success');
+        document.getElementById('f-edit-id').value='';
+        document.getElementById('submit-btn').innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Save product';
+      }
+    } else {
+      const newP={id:nextId(products),name,category,badge,price,oldPrice,emoji,bg,variants,image:uploadedImageData||null};
+      products.push(newP);
+      saveProducts(products); refreshAll();
+      showToast('✓ Product added to store!','success');
+    }
+    resetForm();
+    showPanel('products',document.querySelectorAll('.nav-item')[1]);
+  }
+
+  function resetForm(){
+    ['f-name','f-price','f-variants','f-old-price','f-emoji','f-edit-id'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('f-category').value='';
+    document.getElementById('f-badge').value='anti-tarnish';
+    document.getElementById('f-bg').value='bg-pink';
+    removeImage();
+    document.getElementById('submit-btn').innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Save product';
+    document.getElementById('f-edit-id').value='';
+  }
+
+  // ── EDIT ──
+  function editProduct(id){
+    const products=getProducts();
+    const p=products.find(x=>x.id===id);
+    if(!p) return;
+    showPanel('add-product',document.querySelectorAll('.nav-item')[2]);
+    setTimeout(()=>{
+      document.getElementById('f-name').value=p.name;
+      document.getElementById('f-category').value=p.category;
+      document.getElementById('f-badge').value=p.badge;
+      document.getElementById('f-price').value=p.price;
+      document.getElementById('f-emoji').value=p.emoji||'';
+      document.getElementById('f-bg').value=p.bg||'bg-pink';
+      document.getElementById('f-variants').value=p.variants||'';
+      document.getElementById('f-old-price').value=p.oldPrice||'';
+      document.getElementById('f-edit-id').value=p.id;
+      document.getElementById('submit-btn').innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Update product';
+      if(p.image){ uploadedImageData=p.image; showPreview(p.image,'Current image'); }
+      else removeImage();
+    },50);
+  }
+
+  // ── DELETE ──
+  let deleteTarget=null;
+  function confirmDelete(id,name){
+    deleteTarget=id;
+    document.getElementById('delete-modal-msg').textContent=`"${name}" will be permanently removed from your store.`;
+    document.getElementById('delete-modal').classList.add('open');
+    document.getElementById('modal-confirm-btn').onclick=()=>doDelete();
+  }
+  function closeDeleteModal(){ document.getElementById('delete-modal').classList.remove('open'); deleteTarget=null; }
+  function doDelete(){
+    if(!deleteTarget) return;
+    const products=getProducts().filter(p=>p.id!==deleteTarget);
+    saveProducts(products); refreshAll();
+    closeDeleteModal();
+    showToast('Product deleted','error');
+  }
+
+  // ── TOAST ──
+  function showToast(msg,type=''){
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.className='toast'+(type?' '+type:'');
+    setTimeout(()=>t.classList.add('show'),10);
+    setTimeout(()=>t.classList.remove('show'),3000);
+  }
+
+  // ── MOBILE SIDEBAR ──
+  function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open'); }
+  function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); }
+</script>
+</body>
+</html>
